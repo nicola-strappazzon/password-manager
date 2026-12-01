@@ -127,7 +127,7 @@ removed or `pm lock` is run.
 `pm mcp` runs an [MCP](https://modelcontextprotocol.io) server over stdio with two tools:
 
 - `list`: lists the cards and directories in the store. It never decrypts anything.
-- `view`: returns selected fields of a card: `username`, `password`, `otp` (the current code, not the secret), `url` and `host`.
+- `view`: returns selected fields of a card: `username`, `password`, `otp` (the current code, not the secret, with `otp_expires_in` seconds left), `url` and `host`.
 
 `view` never asks for the passphrase, so run `pm unlock` first. Register it in your MCP client:
 

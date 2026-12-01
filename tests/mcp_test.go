@@ -108,6 +108,7 @@ func testMCP(t *testing.T) {
 		res, out := call(t, "view", map[string]any{"path": "mcp/github", "fields": []string{"otp"}})
 		require.False(t, res.IsError, errorText(res))
 		assert.Regexp(t, regexp.MustCompile(`^\d{6}$`), out["otp"])
+		assert.InDelta(t, 15, out["otp_expires_in"], 15)
 		assert.NotContains(t, errorText(res), "JBSWY3DPEHPK3PXP")
 	})
 

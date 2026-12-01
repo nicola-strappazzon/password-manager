@@ -22,6 +22,9 @@ import (
 	"github.com/spf13/cobra"
 )
 
+// otpPeriod is the TOTP time step in seconds used by totp.GenerateCode.
+const otpPeriod = 30
+
 // viewFields is the closed list of card fields the view tool can return.
 var viewFields = []string{"username", "password", "otp", "url", "host"}
 
@@ -53,15 +56,17 @@ type ListOutput struct {
 
 type ViewInput struct {
 	Path   string   `json:"path" jsonschema:"Card path relative to the store, e.g. personal/github."`
-	Fields []string `json:"fields" jsonschema:"Fields to return. otp returns the current generated code, not the secret."`
+	Fields []string `json:"fields" jsonschema:"Fields to return. otp returns the current generated code, not the secret, plus otp_expires_in with the seconds it stays valid."`
 }
 
 type ViewOutput struct {
 	Username *string `json:"username,omitempty"`
 	Password *string `json:"password,omitempty"`
 	OTP      *string `json:"otp,omitempty"`
-	URL      *string `json:"url,omitempty"`
-	Host     *string `json:"host,omitempty"`
+	// OTPExpiresIn is the number of seconds the returned OTP code stays valid.
+	OTPExpiresIn *int    `json:"otp_expires_in,omitempty"`
+	URL          *string `json:"url,omitempty"`
+	Host         *string `json:"host,omitempty"`
 }
 
 func NewServer() *sdk.Server {
@@ -186,12 +191,15 @@ func view(ctx context.Context, req *sdk.CallToolRequest, in ViewInput) (*sdk.Cal
 				return nil, ViewOutput{}, fmt.Errorf("The %s card does not have an OTP token.", in.Path)
 			}
 
-			code, err := totp.GenerateCode(c.OTP, time.Now())
+			now := time.Now()
+			code, err := totp.GenerateCode(c.OTP, now)
 			if err != nil {
 				return nil, ViewOutput{}, fmt.Errorf("Could not generate the OTP code: %w", err)
 			}
 
+			expiresIn := otpPeriod - int(now.Unix()%otpPeriod)
 			out.OTP = &code
+			out.OTPExpiresIn = &expiresIn
 		}
 	}
 
