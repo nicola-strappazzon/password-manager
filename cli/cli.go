@@ -10,12 +10,14 @@ import (
 	"github.com/nicola-strappazzon/password-manager/cli/file"
 	"github.com/nicola-strappazzon/password-manager/cli/generate"
 	"github.com/nicola-strappazzon/password-manager/cli/git"
+	"github.com/nicola-strappazzon/password-manager/cli/lock"
 	"github.com/nicola-strappazzon/password-manager/cli/ls"
 	"github.com/nicola-strappazzon/password-manager/cli/move"
 	"github.com/nicola-strappazzon/password-manager/cli/otp"
 	"github.com/nicola-strappazzon/password-manager/cli/remove"
 	"github.com/nicola-strappazzon/password-manager/cli/setup"
 	"github.com/nicola-strappazzon/password-manager/cli/show"
+	"github.com/nicola-strappazzon/password-manager/cli/unlock"
 	"github.com/nicola-strappazzon/password-manager/cli/update"
 	"github.com/nicola-strappazzon/password-manager/cli/version"
 	"github.com/nicola-strappazzon/password-manager/internal/config"
@@ -43,12 +45,14 @@ func Load() *cobra.Command {
 	rootCmd.AddCommand(file.NewCommand())
 	rootCmd.AddCommand(generate.NewCommand())
 	rootCmd.AddCommand(git.NewCommand())
+	rootCmd.AddCommand(lock.NewCommand())
 	rootCmd.AddCommand(ls.NewCommand())
 	rootCmd.AddCommand(move.NewCommand())
 	rootCmd.AddCommand(otp.NewCommand())
 	rootCmd.AddCommand(remove.NewCommand())
 	rootCmd.AddCommand(setup.NewCommand())
 	rootCmd.AddCommand(show.NewCommand())
+	rootCmd.AddCommand(unlock.NewCommand())
 	rootCmd.AddCommand(update.NewCommand())
 	rootCmd.AddCommand(version.NewCommand())
 
@@ -56,7 +60,7 @@ func Load() *cobra.Command {
 }
 
 func PersistentPreRunE(cmd *cobra.Command, args []string) error {
-	if cmd.Name() == "version" || cmd.Name() == "completion" {
+	if cmd.Name() == "version" || cmd.Name() == "completion" || cmd.Name() == "lock" {
 		return nil
 	}
 

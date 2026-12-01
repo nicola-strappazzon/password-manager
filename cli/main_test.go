@@ -75,3 +75,15 @@ func TestPersistentPreRunE(t *testing.T) {
 		assert.NoError(t, err)
 	})
 }
+
+func TestLockWithoutSetup(t *testing.T) {
+	homeDir := t.TempDir()
+	oldUserHomeDir := config.UserHomeDir
+	config.UserHomeDir = func() (string, error) { return homeDir, nil }
+	t.Cleanup(func() { config.UserHomeDir = oldUserHomeDir })
+	t.Setenv("GNUPGHOME", t.TempDir())
+
+	cmd := Load()
+	cmd.SetArgs([]string{"lock"})
+	assert.NoError(t, cmd.Execute())
+}
