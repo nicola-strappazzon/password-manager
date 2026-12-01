@@ -21,6 +21,7 @@
 - 2FA/OTP/TOTP support
 - Clipboard integration
 - QR code generation
+- [MCP server](#mcp-server) to use the store from AI clients
 
 ## Requirements
 
