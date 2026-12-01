@@ -121,6 +121,10 @@ func RunCommand(cmd *cobra.Command, args []string) error {
 	}
 
 	if flagField == "otp" {
+		if tmpCard.CheckOTP() {
+			return fmt.Errorf("The %s card does not have an OTP token.", p.Path())
+		}
+
 		value = otp.Get(tmpCard.OTP)
 	}
 

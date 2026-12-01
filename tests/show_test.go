@@ -41,6 +41,18 @@ func testShow(t *testing.T) {
 		assert.NoError(t, err)
 	})
 
+	t.Run("otp-without-token", func(t *testing.T) {
+		for _, args := range [][]string{
+			{"show/github", "-f", "otp", "-p", testPassphrase},
+			{"show/github", "-f", "otp", "-c", "-p", testPassphrase},
+		} {
+			stdout, stderr, err := run(show.NewCommand(), args)
+			assert.NotContains(t, stdout, "Copied", args)
+			assert.Contains(t, stderr, "Error: The show/github card does not have an OTP token.", args)
+			assert.EqualError(t, err, "The show/github card does not have an OTP token.", args)
+		}
+	})
+
 	t.Run("invalid-field", func(t *testing.T) {
 		stdout, stderr, err := run(show.NewCommand(), []string{"show/github", "-f", "invalid", "-p", testPassphrase})
 		assert.Contains(t, stdout, "Usage:")
