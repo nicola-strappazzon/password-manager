@@ -39,3 +39,23 @@ func setupStore(t *testing.T) {
 		}
 	}
 }
+
+func TestPrintTree(t *testing.T) {
+	setupStore(t)
+
+	t.Run("plain", func(t *testing.T) {
+		defer explorer.SetColor(false)()
+
+		out, err := explorer.PrintTree(config.GetPath(""))
+		assert.NoError(t, err)
+		assert.Equal(t, "Password Store\n├── notes.txt\n├── personal\n│   └── site\n└── root\n", out)
+	})
+
+	t.Run("color", func(t *testing.T) {
+		defer explorer.SetColor(true)()
+
+		out, err := explorer.PrintTree(config.GetPath(""))
+		assert.NoError(t, err)
+		assert.Equal(t, "\x1b[1;37mPassword Store\x1b[0m\n├── notes.txt\n├── \x1b[1;37mpersonal\x1b[0m\n│   └── site\n└── root\n", out)
+	})
+}

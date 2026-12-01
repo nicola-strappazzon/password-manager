@@ -1,6 +1,7 @@
 package integration_test
 
 import (
+	"regexp"
 	"testing"
 
 	"github.com/nicola-strappazzon/password-manager/cli/ls"
@@ -12,6 +13,8 @@ func testLs(t *testing.T) {
 		stdout, stderr, err := run(ls.NewCommand(), []string{})
 		assert.Empty(t, stderr)
 		assert.NoError(t, err)
-		assert.Equal(t, "\x1b[1;37mPassword Store\x1b[0m\n└── github\n", stdout)
+		// Colors depend on whether the test's stdout is a terminal.
+		plain := regexp.MustCompile(`\x1b\[[0-9;]*m`).ReplaceAllString(stdout, "")
+		assert.Equal(t, "Password Store\n└── github\n", plain)
 	})
 }

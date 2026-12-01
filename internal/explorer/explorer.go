@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/nicola-strappazzon/password-manager/internal/config"
+	"github.com/nicola-strappazzon/password-manager/internal/term"
 	"github.com/nicola-strappazzon/password-manager/store"
 )
 
@@ -38,8 +39,17 @@ func DirectoriesAndFiles() (list []string, err error) {
 	return list, nil
 }
 
+// color reports whether the tree is decorated with colors: only when stdout
+// is a terminal, so piped or redirected output stays plain.
+var color = term.IsStdout
+
 func PrintTree(root string) (out string, err error) {
 	var lastAtDepth = map[int]bool{}
+
+	bold := func(text string) string { return text }
+	if color() {
+		bold = term.Bold
+	}
 
 	return out, filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -47,7 +57,7 @@ func PrintTree(root string) (out string, err error) {
 		}
 
 		if d.IsDir() && path == root {
-			out += fmt.Sprintf("\033[1;37m%s\033[0m\n", "Password Store")
+			out += bold("Password Store") + "\n"
 			return nil
 		}
 
@@ -91,12 +101,12 @@ func PrintTree(root string) (out string, err error) {
 			lastAtDepth[depth] = true
 
 			if d.IsDir() {
-				out += fmt.Sprintf("%s%s \033[1;37m%s\033[0m\n", prefix, "└──", d.Name())
+				out += fmt.Sprintf("%s%s %s\n", prefix, "└──", bold(d.Name()))
 			} else {
 				out += fmt.Sprintf("%s%s %s\n", prefix, "└──", fileName)
 			}
 		} else if d.IsDir() {
-			out += fmt.Sprintf("%s%s \033[1;37m%s\033[0m\n", prefix, "├──", d.Name())
+			out += fmt.Sprintf("%s%s %s\n", prefix, "├──", bold(d.Name()))
 			lastAtDepth[depth] = false
 		} else {
 			fileName := strings.TrimSuffix(d.Name(), ".gpg")
