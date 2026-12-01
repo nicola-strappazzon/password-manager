@@ -2,6 +2,7 @@ package cli
 
 import (
 	"fmt"
+	"os"
 
 	"github.com/nicola-strappazzon/password-manager/cli/add"
 	"github.com/nicola-strappazzon/password-manager/cli/completion"
@@ -38,6 +39,11 @@ func Load() *cobra.Command {
 			DisableDefaultCmd: true,
 		},
 	}
+
+	// Cobra's Print helpers write to stderr unless an output is set. Command
+	// output goes to stdout so it can be piped or captured; errors and
+	// warnings keep using stderr.
+	rootCmd.SetOut(os.Stdout)
 
 	rootCmd.AddCommand(add.NewCommand())
 	rootCmd.AddCommand(completion.NewCommand(rootCmd))
