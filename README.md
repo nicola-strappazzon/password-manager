@@ -21,6 +21,7 @@
 - 2FA/OTP/TOTP support
 - Clipboard integration
 - QR code generation
+- [MCP server](#mcp-server) to use the store from AI clients
 
 ## Requirements
 
@@ -121,3 +122,26 @@ While unlocked, commands do not ask for the passphrase. How long it lasts is
 governed by gpg-agent (`default-cache-ttl` and `max-cache-ttl` in
 `~/.gnupg/gpg-agent.conf`); a smartcard PIN stays cached until the card is
 removed or `pm lock` is run.
+
+## MCP server
+
+`pm mcp` runs an [MCP](https://modelcontextprotocol.io) server over stdio with two tools:
+
+- `list`: lists the cards and directories in the store. It never decrypts anything.
+- `view`: returns selected fields of a card: `username`, `password`, `otp` (the current code, not the secret, and `expire` with the seconds it stays valid), `url` and `host`.
+
+`view` never asks for the passphrase, so run `pm unlock` first. Register it in your MCP client:
+
+```json
+{
+  "mcpServers": {
+    "pm": {
+      "command": "pm",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+> [!WARNING]
+> Values returned by `view`, including passwords and OTP codes, are sent to the MCP client and the model it uses.
