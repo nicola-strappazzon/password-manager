@@ -129,26 +129,34 @@ func Encrypt(in, recipient string) (out []byte, err error) {
 	return
 }
 
-func Decrypt(passphrase, filePath string) (out string, err error) {
-	var stdout bytes.Buffer
+// DecryptCached decrypts without supplying a passphrase. It only succeeds when
+// gpg-agent (or scdaemon for smartcards) already has the key unlocked; it never
+// prompts.
+func DecryptCached(filePath string) (string, error) {
+	return decrypt(nil, filePath, "--pinentry-mode", "error")
+}
 
-	cmd := exec.Command(
-		"gpg",
-		"--batch",
-		"--yes",
-		"--quiet",
-		"--no-tty",
+func Decrypt(passphrase, filePath string) (string, error) {
+	return decrypt(
+		strings.NewReader(passphrase+"\n"),
+		filePath,
 		"--pinentry-mode", "loopback",
 		"--passphrase-fd", "0",
-		"--decrypt", filePath,
 	)
+}
 
-	cmd.Stdin = strings.NewReader(passphrase + "\n")
+func decrypt(stdin io.Reader, filePath string, pinentryArgs ...string) (string, error) {
+	var stdout bytes.Buffer
+
+	args := append([]string{"--batch", "--yes", "--quiet", "--no-tty"}, pinentryArgs...)
+	args = append(args, "--decrypt", filePath)
+
+	cmd := exec.Command("gpg", args...)
+	cmd.Stdin = stdin
 	cmd.Stdout = &stdout
 	cmd.Stderr = io.Discard
 
-	err = cmd.Run()
-	out = stdout.String()
+	err := cmd.Run()
 
-	return
+	return stdout.String(), err
 }
