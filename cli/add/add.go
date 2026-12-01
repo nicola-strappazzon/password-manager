@@ -1,6 +1,7 @@
 package add
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -89,7 +90,14 @@ func RunCommand(cmd *cobra.Command, args []string) error {
 	}
 
 	if flagField == "password" {
-		tmpCard.Password = term.ReadPassword("Enter new password: ", flagValue)
+		password, err := term.ReadPassword("Enter new password: ", flagValue)
+		if errors.Is(err, term.ErrNoTerminal) {
+			return errors.New("No terminal available to ask for the password. Use --value.")
+		}
+		if err != nil {
+			return err
+		}
+		tmpCard.Password = password
 	} else {
 		if flagField == "otp" {
 			flagValue = strings.Join(strings.Fields(flagValue), "")

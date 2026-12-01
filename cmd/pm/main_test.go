@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -49,18 +50,35 @@ func newHome(t *testing.T, configured bool) string {
 func runMain(t *testing.T, home string, args ...string) result {
 	t.Helper()
 
+	return runMainWithInput(t, home, "", args...)
+}
+
+// runMainWithInput is runMain with input piped to stdin. The subprocess runs
+// in a new session, so it has no controlling terminal and never prompts on
+// the terminal running the tests. GnuPG uses a home inside the temporary home.
+func runMainWithInput(t *testing.T, home, input string, args ...string) result {
+	t.Helper()
+
 	var stdout, stderr bytes.Buffer
 	cmd := exec.Command(os.Args[0], args...)
-	cmd.Env = []string{"PM_RUN_MAIN=1", "HOME=" + home, "USERPROFILE=" + home, "GIT_CEILING_DIRECTORIES=" + filepath.Dir(home)}
+	cmd.Env = []string{
+		"PM_RUN_MAIN=1",
+		"HOME=" + home,
+		"USERPROFILE=" + home,
+		"GNUPGHOME=" + gnupgHome(home),
+		"GIT_CEILING_DIRECTORIES=" + filepath.Dir(home),
+	}
 	for _, env := range os.Environ() {
 		// Keep git commands inside the temporary home, even when the tests run
 		// from a git hook that exports GIT_DIR or GIT_WORK_TREE.
-		if !strings.HasPrefix(env, "GIT_") && !strings.HasPrefix(env, "HOME=") && !strings.HasPrefix(env, "USERPROFILE=") {
+		if !strings.HasPrefix(env, "GIT_") && !strings.HasPrefix(env, "HOME=") && !strings.HasPrefix(env, "USERPROFILE=") && !strings.HasPrefix(env, "GNUPGHOME=") {
 			cmd.Env = append(cmd.Env, env)
 		}
 	}
+	cmd.Stdin = strings.NewReader(input)
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	err := cmd.Run()
 
 	res := result{stdout: stdout.String(), stderr: stderr.String()}
@@ -73,6 +91,23 @@ func runMain(t *testing.T, home string, args ...string) result {
 	require.NoError(t, err)
 
 	return res
+}
+
+// gnupgHome must not be home/.gnupg: GnuPG treats that as the default home
+// and would talk to the user's real gpg-agent socket.
+func gnupgHome(home string) string {
+	return filepath.Join(home, "gnupg")
+}
+
+// gpg runs gpg with the GnuPG home of the given temporary home.
+func gpg(t *testing.T, home, input string, args ...string) {
+	t.Helper()
+
+	cmd := exec.Command("gpg", args...)
+	cmd.Env = append(os.Environ(), "GNUPGHOME="+gnupgHome(home))
+	cmd.Stdin = strings.NewReader(input)
+	out, err := cmd.CombinedOutput()
+	require.NoError(t, err, string(out))
 }
 
 func TestExitStatus(t *testing.T) {
@@ -128,4 +163,54 @@ func TestGitWithoutRepository(t *testing.T) {
 			assert.Contains(t, res.stderr, "Error: The password store is not a git repository.")
 		})
 	}
+}
+
+// newGnuPGHome creates the GnuPG home of the given temporary home and stops
+// its daemons when the test ends.
+func newGnuPGHome(t *testing.T, home string) {
+	t.Helper()
+
+	require.NoError(t, os.MkdirAll(gnupgHome(home), 0700))
+	t.Cleanup(func() { gpgconf(home, "--kill", "all") })
+}
+
+func gpgconf(home string, args ...string) {
+	cmd := exec.Command("gpgconf", args...)
+	cmd.Env = append(os.Environ(), "GNUPGHOME="+gnupgHome(home))
+	_ = cmd.Run()
+}
+
+func TestPassphraseWithoutTerminal(t *testing.T) {
+	home := newHome(t, true)
+	newGnuPGHome(t, home)
+
+	gpg(t, home, "", "--batch", "--pinentry-mode", "loopback", "--passphrase", "secret",
+		"--quick-generate-key", "Test <test@example.com>", "default", "default", "never")
+	// Make sure the passphrase used for key generation is not cached.
+	gpgconf(home, "--reload", "gpg-agent")
+	gpg(t, home, "password: hola\n", "--batch", "--yes", "--trust-model", "always", "--encrypt",
+		"--recipient", "test@example.com", "--output", filepath.Join(home, ".password-manager", "x.gpg"))
+
+	t.Run("locked-fails-clearly", func(t *testing.T) {
+		res := runMain(t, home, "show", "x")
+		assert.Equal(t, 1, res.code)
+		assert.Empty(t, res.stdout)
+		assert.Contains(t, res.stderr, "Error: No terminal available to ask for the passphrase. Use --passphrase")
+	})
+
+	t.Run("passphrase-flag-still-works", func(t *testing.T) {
+		res := runMain(t, home, "show", "x", "-p", "secret")
+		assert.Equal(t, 0, res.code, res.stderr)
+		assert.Equal(t, "hola\n", res.stdout)
+	})
+}
+
+func TestPipedAnswers(t *testing.T) {
+	home := newHome(t, true)
+	newGnuPGHome(t, home)
+
+	// Continue anyway? y. Existing key pair? y. E-mail: nope@example.com.
+	res := runMainWithInput(t, home, "y\ny\nnope@example.com\n", "setup")
+	assert.Equal(t, 1, res.code)
+	assert.Contains(t, res.stderr, `the recipient "nope@example.com" was not found`)
 }

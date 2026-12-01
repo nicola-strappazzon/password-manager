@@ -1,6 +1,7 @@
 package decryptor
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/nicola-strappazzon/password-manager/internal/card"
@@ -56,10 +57,17 @@ func DecryptContent(passphrase, path string) (string, error) {
 		}
 	}
 
+	title := "Passphrase: "
 	if useCard {
-		passphrase = term.ReadPassword("Card PIN: ", passphrase)
-	} else {
-		passphrase = term.ReadPassword("Passphrase: ", passphrase)
+		title = "Card PIN: "
+	}
+
+	passphrase, err = term.ReadPassword(title, passphrase)
+	if errors.Is(err, term.ErrNoTerminal) {
+		return "", errors.New("No terminal available to ask for the passphrase. Use --passphrase, or run 'pm unlock' from a terminal first.")
+	}
+	if err != nil {
+		return "", err
 	}
 
 	if useCard && passphrase == "" {
