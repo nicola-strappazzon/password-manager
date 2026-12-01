@@ -9,34 +9,50 @@ import (
 	"github.com/nicola-strappazzon/password-manager/internal/term"
 )
 
+// DecryptError wraps a failure of the final decryption with the supplied
+// passphrase or card PIN, as opposed to the checks that run before it.
+type DecryptError struct{ Err error }
+
+func (e DecryptError) Error() string { return e.Err.Error() }
+func (e DecryptError) Unwrap() error { return e.Err }
+
 func Decrypt(passphrase, path string) (card.Card, error) {
+	fileContent, err := DecryptContent(passphrase, path)
+
+	return card.New(fileContent), err
+}
+
+// DecryptContent decrypts the file and returns its plain content, using the
+// gpg-agent cache when available and prompting for the passphrase or card PIN
+// otherwise.
+func DecryptContent(passphrase, path string) (string, error) {
 	cardReady := openpgp.CardIsReady() == nil
 
 	cardID, err := openpgp.GetRecipientKeyID(path)
 	if err != nil {
-		return card.Card{}, err
+		return "", err
 	}
 
 	belongs, err := openpgp.KeyBelongsToRecipient(cardID, config.GetRecipient())
 	if err != nil {
-		return card.Card{}, err
+		return "", err
 	}
 	if !belongs {
-		return card.Card{}, fmt.Errorf("This file is not encrypted for the configured recipient (%s).", config.GetRecipient())
+		return "", fmt.Errorf("This file is not encrypted for the configured recipient (%s).", config.GetRecipient())
 	}
 
 	useCard, err := openpgp.RequiresSmartCard(cardID)
 	if err != nil {
-		return card.Card{}, err
+		return "", err
 	}
 
 	if useCard && !cardReady {
-		return card.Card{}, fmt.Errorf("This file requires a smartcard to decrypt.")
+		return "", fmt.Errorf("This file requires a smartcard to decrypt.")
 	}
 
 	if passphrase == "" {
 		if fileContent, err := openpgp.DecryptCached(path); err == nil {
-			return card.New(fileContent), nil
+			return fileContent, nil
 		}
 	}
 
@@ -47,13 +63,16 @@ func Decrypt(passphrase, path string) (card.Card, error) {
 	}
 
 	if useCard && passphrase == "" {
-		return card.Card{}, fmt.Errorf("Card PIN cannot be empty.")
+		return "", fmt.Errorf("Card PIN cannot be empty.")
 	}
 
 	fileContent, err := openpgp.Decrypt(
 		passphrase,
 		path,
 	)
+	if err != nil {
+		return fileContent, DecryptError{Err: err}
+	}
 
-	return card.New(fileContent), err
+	return fileContent, nil
 }

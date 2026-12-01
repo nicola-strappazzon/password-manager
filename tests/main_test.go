@@ -65,6 +65,7 @@ func TestIntegration(t *testing.T) {
 	t.Run("version", testVersion)
 	t.Run("add", testAdd)
 	t.Run("decrypt", testDecrypt)
+	t.Run("unlock", testUnlock)
 	t.Run("file", testFile)
 	t.Run("ls", testLs)
 	t.Run("move", testMove)

@@ -109,4 +109,15 @@ pm generate
 
 # Remove an item
 pm remove personal/github
+
+# Unlock the password store
+pm unlock
+
+# Lock the password store
+pm lock
 ```
+
+While unlocked, commands do not ask for the passphrase. How long it lasts is
+governed by gpg-agent (`default-cache-ttl` and `max-cache-ttl` in
+`~/.gnupg/gpg-agent.conf`); a smartcard PIN stays cached until the card is
+removed or `pm lock` is run.

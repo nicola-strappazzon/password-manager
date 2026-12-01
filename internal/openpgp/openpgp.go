@@ -6,7 +6,9 @@ import (
 	"io"
 	"os/exec"
 	"regexp"
+	"strconv"
 	"strings"
+	"time"
 )
 
 func runCommand(input []byte, name string, args ...string) ([]byte, error) {
@@ -159,4 +161,52 @@ func decrypt(stdin io.Reader, filePath string, pinentryArgs ...string) (string, 
 	err := cmd.Run()
 
 	return stdout.String(), err
+}
+
+// Lock clears the passphrases cached by gpg-agent and the card PIN cached by
+// scdaemon, which is restarted on demand by the next smartcard operation.
+func Lock() error {
+	if _, err := runCommand(nil, "gpgconf", "--reload", "gpg-agent"); err != nil {
+		return fmt.Errorf("could not clear the gpg-agent cache: %w", err)
+	}
+
+	if _, err := runCommand(nil, "gpgconf", "--kill", "scdaemon"); err != nil {
+		return fmt.Errorf("could not clear the smartcard PIN cache: %w", err)
+	}
+
+	return nil
+}
+
+// CacheTTL returns gpg-agent's effective default-cache-ttl and max-cache-ttl.
+func CacheTTL() (defaultTTL, maxTTL time.Duration, err error) {
+	out, err := runCommand(nil, "gpgconf", "--list-options", "gpg-agent")
+	if err != nil {
+		return 0, 0, err
+	}
+
+	for _, line := range strings.Split(string(out), "\n") {
+		fields := strings.Split(line, ":")
+		if len(fields) < 10 {
+			continue
+		}
+
+		value := fields[9]
+		if value == "" {
+			value = fields[7]
+		}
+
+		seconds, err := strconv.Atoi(value)
+		if err != nil {
+			continue
+		}
+
+		switch fields[0] {
+		case "default-cache-ttl":
+			defaultTTL = time.Duration(seconds) * time.Second
+		case "max-cache-ttl":
+			maxTTL = time.Duration(seconds) * time.Second
+		}
+	}
+
+	return defaultTTL, maxTTL, nil
 }

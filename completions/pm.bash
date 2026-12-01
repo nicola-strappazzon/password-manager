@@ -429,6 +429,35 @@ _pm_completion()
     noun_aliases=()
 }
 
+_pm_connect()
+{
+    last_command="pm_connect"
+
+    command_aliases=()
+
+    commands=()
+
+    flags=()
+    two_word_flags=()
+    local_nonpersistent_flags=()
+    flags_with_completion=()
+    flags_completion=()
+
+    flags+=("--cmd")
+    local_nonpersistent_flags+=("--cmd")
+    flags+=("--passphrase=")
+    two_word_flags+=("--passphrase")
+    two_word_flags+=("-p")
+    local_nonpersistent_flags+=("--passphrase")
+    local_nonpersistent_flags+=("--passphrase=")
+    local_nonpersistent_flags+=("-p")
+
+    must_have_one_flag=()
+    must_have_one_noun=()
+    has_completion_function=1
+    noun_aliases=()
+}
+
 _pm_edit()
 {
     last_command="pm_edit"
@@ -488,10 +517,6 @@ _pm_file()
     local_nonpersistent_flags+=("--include")
     local_nonpersistent_flags+=("--include=")
     local_nonpersistent_flags+=("-i")
-    flags+=("--list")
-    flags+=("-l")
-    local_nonpersistent_flags+=("--list")
-    local_nonpersistent_flags+=("-l")
     flags+=("--output=")
     two_word_flags+=("--output")
     two_word_flags+=("-o")
@@ -557,6 +582,89 @@ _pm_generate()
     noun_aliases=()
 }
 
+_pm_git_pull()
+{
+    last_command="pm_git_pull"
+
+    command_aliases=()
+
+    commands=()
+
+    flags=()
+    two_word_flags=()
+    local_nonpersistent_flags=()
+    flags_with_completion=()
+    flags_completion=()
+
+
+    must_have_one_flag=()
+    must_have_one_noun=()
+    noun_aliases=()
+}
+
+_pm_git_push()
+{
+    last_command="pm_git_push"
+
+    command_aliases=()
+
+    commands=()
+
+    flags=()
+    two_word_flags=()
+    local_nonpersistent_flags=()
+    flags_with_completion=()
+    flags_completion=()
+
+
+    must_have_one_flag=()
+    must_have_one_noun=()
+    noun_aliases=()
+}
+
+_pm_git_status()
+{
+    last_command="pm_git_status"
+
+    command_aliases=()
+
+    commands=()
+
+    flags=()
+    two_word_flags=()
+    local_nonpersistent_flags=()
+    flags_with_completion=()
+    flags_completion=()
+
+
+    must_have_one_flag=()
+    must_have_one_noun=()
+    noun_aliases=()
+}
+
+_pm_git()
+{
+    last_command="pm_git"
+
+    command_aliases=()
+
+    commands=()
+    commands+=("pull")
+    commands+=("push")
+    commands+=("status")
+
+    flags=()
+    two_word_flags=()
+    local_nonpersistent_flags=()
+    flags_with_completion=()
+    flags_completion=()
+
+
+    must_have_one_flag=()
+    must_have_one_noun=()
+    noun_aliases=()
+}
+
 _pm_help()
 {
     last_command="pm_help"
@@ -575,6 +683,26 @@ _pm_help()
     must_have_one_flag=()
     must_have_one_noun=()
     has_completion_function=1
+    noun_aliases=()
+}
+
+_pm_lock()
+{
+    last_command="pm_lock"
+
+    command_aliases=()
+
+    commands=()
+
+    flags=()
+    two_word_flags=()
+    local_nonpersistent_flags=()
+    flags_with_completion=()
+    flags_completion=()
+
+
+    must_have_one_flag=()
+    must_have_one_noun=()
     noun_aliases=()
 }
 
@@ -740,10 +868,42 @@ _pm_show()
     flags+=("-q")
     local_nonpersistent_flags+=("--qr")
     local_nonpersistent_flags+=("-q")
+    flags+=("--time=")
+    two_word_flags+=("--time")
+    two_word_flags+=("-t")
+    local_nonpersistent_flags+=("--time")
+    local_nonpersistent_flags+=("--time=")
+    local_nonpersistent_flags+=("-t")
 
     must_have_one_flag=()
     must_have_one_noun=()
     has_completion_function=1
+    noun_aliases=()
+}
+
+_pm_unlock()
+{
+    last_command="pm_unlock"
+
+    command_aliases=()
+
+    commands=()
+
+    flags=()
+    two_word_flags=()
+    local_nonpersistent_flags=()
+    flags_with_completion=()
+    flags_completion=()
+
+    flags+=("--passphrase=")
+    two_word_flags+=("--passphrase")
+    two_word_flags+=("-p")
+    local_nonpersistent_flags+=("--passphrase")
+    local_nonpersistent_flags+=("--passphrase=")
+    local_nonpersistent_flags+=("-p")
+
+    must_have_one_flag=()
+    must_have_one_noun=()
     noun_aliases=()
 }
 
@@ -819,16 +979,20 @@ _pm_root_command()
     commands=()
     commands+=("add")
     commands+=("completion")
+    commands+=("connect")
     commands+=("edit")
     commands+=("file")
     commands+=("generate")
+    commands+=("git")
     commands+=("help")
+    commands+=("lock")
     commands+=("ls")
     commands+=("move")
     commands+=("otp")
     commands+=("remove")
     commands+=("setup")
     commands+=("show")
+    commands+=("unlock")
     commands+=("update")
     commands+=("version")
 
