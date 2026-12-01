@@ -1,6 +1,7 @@
 package pull
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/nicola-strappazzon/password-manager/internal/git"
@@ -17,8 +18,7 @@ func NewCommand() *cobra.Command {
 
 func RunCommand(cmd *cobra.Command, args []string) error {
 	if !git.IsRepo() {
-		cmd.Println("The password store is not a git repository.")
-		return nil
+		return errors.New("The password store is not a git repository.")
 	}
 
 	if entries := git.StatusEntries(); len(entries) > 0 {

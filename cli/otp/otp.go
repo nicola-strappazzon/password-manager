@@ -2,6 +2,7 @@ package otp
 
 import (
 	"errors"
+	"fmt"
 
 	"github.com/nicola-strappazzon/password-manager/internal/arguments"
 	"github.com/nicola-strappazzon/password-manager/internal/card"
@@ -67,8 +68,7 @@ func RunCommand(cmd *cobra.Command, args []string) error {
 	}
 
 	if tmpCard.CheckOTP() {
-		cmd.Printf("The %s card does not have an OTP token.\n", p.Path())
-		return nil
+		return fmt.Errorf("The %s card does not have an OTP token.", p.Path())
 	}
 
 	otpValue = otp.Get(tmpCard.OTP)

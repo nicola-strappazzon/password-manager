@@ -51,7 +51,14 @@ func runMain(t *testing.T, home string, args ...string) result {
 
 	var stdout, stderr bytes.Buffer
 	cmd := exec.Command(os.Args[0], args...)
-	cmd.Env = append(os.Environ(), "PM_RUN_MAIN=1", "HOME="+home, "USERPROFILE="+home)
+	cmd.Env = []string{"PM_RUN_MAIN=1", "HOME=" + home, "USERPROFILE=" + home, "GIT_CEILING_DIRECTORIES=" + filepath.Dir(home)}
+	for _, env := range os.Environ() {
+		// Keep git commands inside the temporary home, even when the tests run
+		// from a git hook that exports GIT_DIR or GIT_WORK_TREE.
+		if !strings.HasPrefix(env, "GIT_") && !strings.HasPrefix(env, "HOME=") && !strings.HasPrefix(env, "USERPROFILE=") {
+			cmd.Env = append(cmd.Env, env)
+		}
+	}
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
 	err := cmd.Run()
@@ -110,4 +117,15 @@ func TestOutputStreams(t *testing.T) {
 		assert.Empty(t, res.stdout)
 		assert.Contains(t, res.stderr, "Are you sure you would like to delete x? [y/N]:")
 	})
+}
+
+func TestGitWithoutRepository(t *testing.T) {
+	for _, sub := range []string{"status", "pull", "push"} {
+		t.Run(sub, func(t *testing.T) {
+			res := runMain(t, newHome(t, true), "git", sub)
+			assert.Equal(t, 1, res.code)
+			assert.Empty(t, res.stdout)
+			assert.Contains(t, res.stderr, "Error: The password store is not a git repository.")
+		})
+	}
 }
