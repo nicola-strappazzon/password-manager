@@ -727,6 +727,26 @@ _pm_ls()
     noun_aliases=()
 }
 
+_pm_mcp()
+{
+    last_command="pm_mcp"
+
+    command_aliases=()
+
+    commands=()
+
+    flags=()
+    two_word_flags=()
+    local_nonpersistent_flags=()
+    flags_with_completion=()
+    flags_completion=()
+
+
+    must_have_one_flag=()
+    must_have_one_noun=()
+    noun_aliases=()
+}
+
 _pm_move()
 {
     last_command="pm_move"
@@ -987,6 +1007,7 @@ _pm_root_command()
     commands+=("help")
     commands+=("lock")
     commands+=("ls")
+    commands+=("mcp")
     commands+=("move")
     commands+=("otp")
     commands+=("remove")
