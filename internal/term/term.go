@@ -20,14 +20,14 @@ func IsStdout() bool {
 
 func ReadPassword(title, in string) string {
 	if len(in) == 0 {
-		fmt.Print(title)
+		fmt.Fprint(os.Stderr, title)
 
 		bytePassword, err := term.ReadPassword(int(syscall.Stdin))
 		if err != nil {
 			log.Fatal(err)
 		}
 
-		fmt.Print("\r\033[2K")
+		fmt.Fprint(os.Stderr, "\r\033[2K")
 
 		return string(bytePassword)
 	}
@@ -36,13 +36,13 @@ func ReadPassword(title, in string) string {
 }
 
 func ReadLine(question string) string {
-	fmt.Print(question + " ")
+	fmt.Fprint(os.Stderr, question+" ")
 	answer, _ := bufio.NewReader(os.Stdin).ReadString('\n')
 	return strings.TrimSpace(answer)
 }
 
 func Confirm(question string) bool {
-	fmt.Print(question + " [y/N]: ")
+	fmt.Fprint(os.Stderr, question+" [y/N]: ")
 	answer, _ := bufio.NewReader(os.Stdin).ReadString('\n')
 	return strings.TrimSpace(strings.ToLower(answer)) == "y"
 }
