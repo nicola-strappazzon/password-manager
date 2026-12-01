@@ -110,10 +110,10 @@ pm generate
 # Remove an item
 pm remove personal/github
 
-# Cache the passphrase or card PIN in gpg-agent
+# Unlock the password store
 pm unlock
 
-# Clear the cached passphrase and card PIN
+# Lock the password store
 pm lock
 ```
 

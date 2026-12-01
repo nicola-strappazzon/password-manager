@@ -19,7 +19,7 @@ var flagPassphrase string
 func NewCommand() (cmd *cobra.Command) {
 	cmd = &cobra.Command{
 		Use:   "unlock",
-		Short: "Cache the passphrase or card PIN in gpg-agent",
+		Short: "Unlock the password store",
 		Example: "  pm unlock\n" +
 			"  pm unlock -p <passphrase>\n",
 		Args: cobra.NoArgs,
@@ -91,7 +91,7 @@ func unlockedMessage(sample string) string {
 	}
 
 	return fmt.Sprintf(
-		"Unlocked for %s, renewed on each use, up to %s (gpg-agent default-cache-ttl / max-cache-ttl).",
+		"Unlocked for %s, renewed on each use, up to %s.",
 		shortDuration(defaultTTL),
 		shortDuration(maxTTL),
 	)

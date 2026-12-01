@@ -9,11 +9,11 @@ import (
 func NewCommand() (cmd *cobra.Command) {
 	cmd = &cobra.Command{
 		Use:   "lock",
-		Short: "Clear the passphrase and card PIN cached by gpg-agent",
-		Long: "Clear the passphrase and card PIN cached by gpg-agent.\n\n" +
-			"The gpg-agent cache is shared, so this also clears passphrases cached\n" +
-			"for other keys and restarts scdaemon, which may ask other tools using\n" +
-			"the same smartcard (e.g. SSH or git signing) for the PIN again.",
+		Short: "Lock the password store",
+		Long: "Lock the password store.\n\n" +
+			"This also clears passphrases cached for other keys, and other tools\n" +
+			"using the same smartcard (e.g. SSH or git signing) will ask for the\n" +
+			"PIN again.",
 		Example: "  pm lock\n",
 		Args:    cobra.NoArgs,
 		RunE:    RunCommand,
