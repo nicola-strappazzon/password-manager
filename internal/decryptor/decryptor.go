@@ -34,6 +34,12 @@ func Decrypt(passphrase, path string) (card.Card, error) {
 		return card.Card{}, fmt.Errorf("This file requires a smartcard to decrypt.")
 	}
 
+	if passphrase == "" {
+		if fileContent, err := openpgp.DecryptCached(path); err == nil {
+			return card.New(fileContent), nil
+		}
+	}
+
 	if useCard {
 		passphrase = term.ReadPassword("Card PIN: ", passphrase)
 	} else {
