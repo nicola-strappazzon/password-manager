@@ -25,3 +25,8 @@ func Notice(text string) string {
 func Label(text string) string {
 	return wrap("38;5;109", text)
 }
+
+// Bold returns the text in bold white, used for headings and directories.
+func Bold(text string) string {
+	return wrap("1;37", text)
+}
