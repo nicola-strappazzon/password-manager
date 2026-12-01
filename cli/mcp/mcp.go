@@ -12,18 +12,15 @@ import (
 	"github.com/nicola-strappazzon/password-manager/internal/card"
 	"github.com/nicola-strappazzon/password-manager/internal/config"
 	"github.com/nicola-strappazzon/password-manager/internal/openpgp"
+	"github.com/nicola-strappazzon/password-manager/internal/otp"
 	"github.com/nicola-strappazzon/password-manager/internal/path"
 	"github.com/nicola-strappazzon/password-manager/store"
 
 	"github.com/goccy/go-yaml"
 	"github.com/google/jsonschema-go/jsonschema"
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pquerna/otp/totp"
 	"github.com/spf13/cobra"
 )
-
-// otpPeriod is the TOTP time step in seconds used by totp.GenerateCode.
-const otpPeriod = 30
 
 // viewFields is the closed list of card fields the view tool can return.
 var viewFields = []string{"username", "password", "otp", "url", "host"}
@@ -187,17 +184,13 @@ func view(ctx context.Context, req *sdk.CallToolRequest, in ViewInput) (*sdk.Cal
 		case "host":
 			out.Host = &c.Host
 		case "otp":
-			if c.CheckOTP() {
-				return nil, ViewOutput{}, fmt.Errorf("The %s card does not have an OTP token.", in.Path)
-			}
-
 			now := time.Now()
-			code, err := totp.GenerateCode(c.OTP, now)
+			code, err := otp.Code(in.Path, c.OTP, now)
 			if err != nil {
-				return nil, ViewOutput{}, fmt.Errorf("Could not generate the OTP code: %w", err)
+				return nil, ViewOutput{}, err
 			}
 
-			expire := otpPeriod - int(now.Unix()%otpPeriod)
+			expire := otp.Period - int(now.Unix()%otp.Period)
 			out.OTP = &code
 			out.Expire = &expire
 		}

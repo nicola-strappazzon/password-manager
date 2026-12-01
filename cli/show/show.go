@@ -121,16 +121,24 @@ func RunCommand(cmd *cobra.Command, args []string) error {
 	}
 
 	if flagField == "otp" {
-		if tmpCard.CheckOTP() {
-			return fmt.Errorf("The %s card does not have an OTP token.", p.Path())
+		value, err = otp.Code(p.Path(), tmpCard.OTP, time.Now())
+		if err != nil {
+			return err
 		}
-
-		value = otp.Get(tmpCard.OTP)
 	}
 
 	// When showing the password by default, also surface the OTP code (if the
-	// card has one) after the configured delay.
+	// card has one) after the configured delay. Generate it before printing or
+	// copying anything, so an invalid secret never leaves the command half done.
+	// The QR code only contains the value, so it does not need the OTP.
 	showsOTP := ShowsOTP(tmpCard)
+	var otpValue string
+	if showsOTP && !flagQR {
+		otpValue, err = otp.Code(p.Path(), tmpCard.OTP, time.Now())
+		if err != nil {
+			return err
+		}
+	}
 	delay := time.Duration(flagTime) * time.Second
 
 	if flagCopy {
@@ -149,7 +157,13 @@ func RunCommand(cmd *cobra.Command, args []string) error {
 			cmd.PrintErrf(term.Notice("Notice:")+" Waiting %s to copy the OTP code...\n", delay)
 			time.Sleep(delay)
 
-			if err := clipboard.Write(otp.Get(tmpCard.OTP)); err != nil {
+			// Regenerate after waiting so the copied code is current.
+			otpValue, err = otp.Code(p.Path(), tmpCard.OTP, time.Now())
+			if err != nil {
+				return err
+			}
+
+			if err := clipboard.Write(otpValue); err != nil {
 				return err
 			}
 
@@ -175,9 +189,9 @@ func RunCommand(cmd *cobra.Command, args []string) error {
 
 	if showsOTP {
 		if term.IsStdout() {
-			cmd.Printf(term.Label("OTP:")+" %s\n", otp.Get(tmpCard.OTP))
+			cmd.Printf(term.Label("OTP:")+" %s\n", otpValue)
 		} else {
-			cmd.Println(otp.Get(tmpCard.OTP))
+			cmd.Println(otpValue)
 		}
 	}
 
@@ -191,5 +205,5 @@ func NotInSlice(s string, list []string) bool {
 // ShowsOTP reports whether the OTP code should be shown alongside the password,
 // i.e. the default password view is requested and the card has an OTP secret.
 func ShowsOTP(c card.Card) bool {
-	return flagField == "" && !flagAll && !c.CheckOTP()
+	return flagField == "" && !flagAll && c.HasOTP()
 }

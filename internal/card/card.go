@@ -2,6 +2,7 @@ package card
 
 import (
 	"log"
+	"strings"
 
 	"github.com/nicola-strappazzon/password-manager/internal/config"
 	"github.com/nicola-strappazzon/password-manager/internal/file"
@@ -254,8 +255,9 @@ func (c *Card) SetValue(key, value string) {
 	}
 }
 
-func (c Card) CheckOTP() bool {
-	return c.OTP == ""
+// HasOTP reports whether the card has an OTP secret.
+func (c Card) HasOTP() bool {
+	return strings.TrimSpace(c.OTP) != ""
 }
 
 func (c *Card) Save() error {
