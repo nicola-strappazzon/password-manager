@@ -2,8 +2,7 @@ package explorer
 
 import (
 	"fmt"
-	"io/fs"
-	"path/filepath"
+	"path"
 	"strings"
 
 	"github.com/nicola-strappazzon/password-manager/internal/config"
@@ -39,34 +38,28 @@ func DirectoriesAndFiles() (list []string, err error) {
 	return list, nil
 }
 
-func PrintTree(root string) (out string, err error) {
-	var lastAtDepth = map[int]bool{}
+// PrintTree renders the directories and encrypted items under root as a tree.
+// It uses store.List, so it shows exactly what the rest of pm considers part of
+// the store, and only printed entries are taken into account for connectors.
+func PrintTree(root string) (string, error) {
+	entries, err := store.List(root)
+	if err != nil {
+		return "", err
+	}
 
-	return out, filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
+	// The last entry of each directory gets the closing connector. Track it by
+	// index: a directory and an item can share a path ("z/" and "z.gpg").
+	last := map[string]int{}
+	for i, entry := range entries {
+		last[path.Dir(entry.Path)] = i
+	}
 
-		if d.IsDir() && path == root {
-			out += term.Bold("Password Store") + "\n"
-			return nil
-		}
+	var out strings.Builder
+	out.WriteString(term.Bold("Password Store") + "\n")
+	lastAtDepth := map[int]bool{}
 
-		if d.IsDir() && strings.HasPrefix(d.Name(), ".") && path != root {
-			return filepath.SkipDir
-		}
-
-		if strings.HasPrefix(d.Name(), ".") {
-			return nil
-		}
-
-		// Only list encrypted items, like store.List.
-		if !d.IsDir() && !(d.Type().IsRegular() && strings.HasSuffix(d.Name(), ".gpg")) {
-			return nil
-		}
-
-		rel, _ := filepath.Rel(root, path)
-		depth := strings.Count(rel, string(filepath.Separator))
+	for i, entry := range entries {
+		depth := strings.Count(entry.Path, "/")
 
 		prefix := ""
 		for i := range depth {
@@ -77,35 +70,21 @@ func PrintTree(root string) (out string, err error) {
 			}
 		}
 
-		isLast := true
-		parent := filepath.Dir(path)
-		filepath.WalkDir(parent, func(p string, de fs.DirEntry, _ error) error {
-			if p != parent && filepath.Dir(p) == parent {
-				if p > path {
-					isLast = false
-				}
-			}
-			return nil
-		})
+		isLast := last[path.Dir(entry.Path)] == i
+		lastAtDepth[depth] = isLast
 
+		connector := "├──"
 		if isLast {
-			fileName := strings.TrimSuffix(d.Name(), ".gpg")
-			lastAtDepth[depth] = true
-
-			if d.IsDir() {
-				out += fmt.Sprintf("%s%s %s\n", prefix, "└──", term.Bold(d.Name()))
-			} else {
-				out += fmt.Sprintf("%s%s %s\n", prefix, "└──", fileName)
-			}
-		} else if d.IsDir() {
-			out += fmt.Sprintf("%s%s %s\n", prefix, "├──", term.Bold(d.Name()))
-			lastAtDepth[depth] = false
-		} else {
-			fileName := strings.TrimSuffix(d.Name(), ".gpg")
-			out += fmt.Sprintf("%s%s %s\n", prefix, "├──", fileName)
-			lastAtDepth[depth] = false
+			connector = "└──"
 		}
 
-		return nil
-	})
+		name := entry.Name
+		if entry.Directory {
+			name = term.Bold(name)
+		}
+
+		fmt.Fprintf(&out, "%s%s %s\n", prefix, connector, name)
+	}
+
+	return out.String(), nil
 }
