@@ -56,17 +56,17 @@ type ListOutput struct {
 
 type ViewInput struct {
 	Path   string   `json:"path" jsonschema:"Card path relative to the store, e.g. personal/github."`
-	Fields []string `json:"fields" jsonschema:"Fields to return. otp returns the current generated code, not the secret, plus otp_expires_in with the seconds it stays valid."`
+	Fields []string `json:"fields" jsonschema:"Fields to return. otp returns the current generated code, not the secret, plus expire with the seconds it stays valid."`
 }
 
 type ViewOutput struct {
 	Username *string `json:"username,omitempty"`
 	Password *string `json:"password,omitempty"`
 	OTP      *string `json:"otp,omitempty"`
-	// OTPExpiresIn is the number of seconds the returned OTP code stays valid.
-	OTPExpiresIn *int    `json:"otp_expires_in,omitempty"`
-	URL          *string `json:"url,omitempty"`
-	Host         *string `json:"host,omitempty"`
+	// Expire is the number of seconds the returned OTP code stays valid.
+	Expire *int    `json:"expire,omitempty"`
+	URL    *string `json:"url,omitempty"`
+	Host   *string `json:"host,omitempty"`
 }
 
 func NewServer() *sdk.Server {
@@ -197,9 +197,9 @@ func view(ctx context.Context, req *sdk.CallToolRequest, in ViewInput) (*sdk.Cal
 				return nil, ViewOutput{}, fmt.Errorf("Could not generate the OTP code: %w", err)
 			}
 
-			expiresIn := otpPeriod - int(now.Unix()%otpPeriod)
+			expire := otpPeriod - int(now.Unix()%otpPeriod)
 			out.OTP = &code
-			out.OTPExpiresIn = &expiresIn
+			out.Expire = &expire
 		}
 	}
 
