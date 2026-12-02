@@ -60,3 +60,32 @@ func TestPrintTree(t *testing.T) {
 		assert.Equal(t, "\x1b[1;37mPassword Store\x1b[0m\n├── \x1b[1;37mpersonal\x1b[0m\n│   └── site\n└── root\n", out)
 	})
 }
+
+func TestPrintTreeIgnoresHiddenSiblings(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	defer term.ForceColor(false)()
+
+	// z.txt and zz.txt sort after the last visible entry of their folder and
+	// must not affect the connectors.
+	// "b" is both a directory and an item (they share the path "b") and sorts
+	// last, so only the item may get the closing connector.
+	for _, name := range []string{"a/b/item.gpg", "a/z.txt", "b/c.gpg", "b.gpg", "zz.txt", "Makefile", ".git/objects/x"} {
+		full := filepath.Join(config.GetPath(""), name)
+		if err := os.MkdirAll(filepath.Dir(full), 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte("x"), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	out, err := explorer.PrintTree(config.GetPath(""))
+	assert.NoError(t, err)
+	assert.Equal(t, "Password Store\n"+
+		"├── a\n"+
+		"│   └── b\n"+
+		"│       └── item\n"+
+		"├── b\n"+
+		"│   └── c\n"+
+		"└── b\n", out)
+}
