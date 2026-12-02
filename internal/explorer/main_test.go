@@ -7,6 +7,7 @@ import (
 
 	"github.com/nicola-strappazzon/password-manager/internal/config"
 	"github.com/nicola-strappazzon/password-manager/internal/explorer"
+	"github.com/nicola-strappazzon/password-manager/internal/term"
 
 	"github.com/stretchr/testify/assert"
 )
@@ -44,7 +45,7 @@ func TestPrintTree(t *testing.T) {
 	setupStore(t)
 
 	t.Run("plain", func(t *testing.T) {
-		defer explorer.SetColor(false)()
+		defer term.ForceColor(false)()
 
 		out, err := explorer.PrintTree(config.GetPath(""))
 		assert.NoError(t, err)
@@ -52,7 +53,7 @@ func TestPrintTree(t *testing.T) {
 	})
 
 	t.Run("color", func(t *testing.T) {
-		defer explorer.SetColor(true)()
+		defer term.ForceColor(true)()
 
 		out, err := explorer.PrintTree(config.GetPath(""))
 		assert.NoError(t, err)

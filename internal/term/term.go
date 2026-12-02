@@ -14,7 +14,11 @@ import (
 // used to add human-friendly decorations only when a person is watching, while
 // keeping the raw value when the output is piped or redirected.
 func IsStdout() bool {
-	return term.IsTerminal(int(os.Stdout.Fd()))
+	return isTerminal(os.Stdout)
+}
+
+func isTerminal(f *os.File) bool {
+	return term.IsTerminal(int(f.Fd()))
 }
 
 // ErrNoTerminal is returned when a password must be typed but there is no
