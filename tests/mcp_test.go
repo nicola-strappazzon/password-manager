@@ -118,6 +118,17 @@ func testMCP(t *testing.T) {
 		assert.Contains(t, errorText(res), "does not have an OTP token")
 	})
 
+	t.Run("view-otp-malformed", func(t *testing.T) {
+		content, err := openpgp.Encrypt("otp: \"invalid!!\"\n", testRecipient)
+		require.NoError(t, err)
+		require.NoError(t, os.WriteFile(path.Path("mcp/badotp").Full(), content, 0600))
+
+		res, _ := call(t, "view", map[string]any{"path": "mcp/badotp", "fields": []string{"otp"}})
+		assert.True(t, res.IsError)
+		assert.Contains(t, errorText(res), "The mcp/badotp card has an invalid OTP token:")
+		assert.NotContains(t, errorText(res), "invalid!!")
+	})
+
 	t.Run("view-disallowed-field", func(t *testing.T) {
 		res, _ := call(t, "view", map[string]any{"path": "mcp/github", "fields": []string{"notes"}})
 		assert.True(t, res.IsError)
