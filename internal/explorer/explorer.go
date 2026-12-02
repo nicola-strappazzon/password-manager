@@ -60,7 +60,8 @@ func PrintTree(root string) (out string, err error) {
 			return nil
 		}
 
-		if d.Name() == "Makefile" {
+		// Only list encrypted items, like store.List.
+		if !d.IsDir() && !(d.Type().IsRegular() && strings.HasSuffix(d.Name(), ".gpg")) {
 			return nil
 		}
 

@@ -49,7 +49,7 @@ func TestPrintTree(t *testing.T) {
 
 		out, err := explorer.PrintTree(config.GetPath(""))
 		assert.NoError(t, err)
-		assert.Equal(t, "Password Store\n├── notes.txt\n├── personal\n│   └── site\n└── root\n", out)
+		assert.Equal(t, "Password Store\n├── personal\n│   └── site\n└── root\n", out)
 	})
 
 	t.Run("color", func(t *testing.T) {
@@ -57,6 +57,6 @@ func TestPrintTree(t *testing.T) {
 
 		out, err := explorer.PrintTree(config.GetPath(""))
 		assert.NoError(t, err)
-		assert.Equal(t, "\x1b[1;37mPassword Store\x1b[0m\n├── notes.txt\n├── \x1b[1;37mpersonal\x1b[0m\n│   └── site\n└── root\n", out)
+		assert.Equal(t, "\x1b[1;37mPassword Store\x1b[0m\n├── \x1b[1;37mpersonal\x1b[0m\n│   └── site\n└── root\n", out)
 	})
 }
