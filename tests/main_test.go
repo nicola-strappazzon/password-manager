@@ -75,6 +75,7 @@ func TestIntegration(t *testing.T) {
 	t.Run("show", testShow)
 	t.Run("remove", testRemove)
 	t.Run("generate", testGenerate)
+	t.Run("export", testExport)
 }
 
 func run(cmd *cobra.Command, args []string) (string, string, error) {

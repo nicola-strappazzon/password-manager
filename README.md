@@ -111,6 +111,9 @@ pm generate
 # Remove an item
 pm remove personal/github
 
+# Export all items to a plain-text CSV file
+pm export -o pm.csv
+
 # Unlock the password store
 pm unlock
 
