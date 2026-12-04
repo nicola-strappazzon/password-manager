@@ -2,6 +2,8 @@ package card
 
 import (
 	"encoding/json"
+	"fmt"
+	"slices"
 )
 
 // CSVHeader returns the CSV columns used to export and import cards: the item
@@ -29,4 +31,42 @@ func (c Card) CSVRecord(path string) ([]string, error) {
 	}
 
 	return append(record, files), nil
+}
+
+// CheckCSVHeader returns an error if the header has no path column or has a
+// column that is not in CSVHeader.
+func CheckCSVHeader(header []string) error {
+	if !slices.Contains(header, "path") {
+		return fmt.Errorf("The CSV must have a path column.")
+	}
+
+	for _, column := range header {
+		if !slices.Contains(CSVHeader(), column) {
+			return fmt.Errorf("Unknown column: %s", column)
+		}
+	}
+
+	return nil
+}
+
+// FromCSVRecord builds a card and its item path from a CSV row whose columns
+// are named by header.
+func FromCSVRecord(header, record []string) (c Card, path string, err error) {
+	for i, column := range header {
+		switch column {
+		case "path":
+			path = record[i]
+		case "files":
+			if record[i] == "" {
+				continue
+			}
+			if err = json.Unmarshal([]byte(record[i]), &c.Files); err != nil {
+				return c, path, fmt.Errorf("Invalid files column: %w", err)
+			}
+		default:
+			c.SetValue(column, record[i])
+		}
+	}
+
+	return c, path, nil
 }

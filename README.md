@@ -114,6 +114,9 @@ pm remove personal/github
 # Export all items to a plain-text CSV file
 pm export -o pm.csv
 
+# Import items from a CSV file created by pm export
+pm import pm.csv
+
 # Unlock the password store
 pm unlock
 
