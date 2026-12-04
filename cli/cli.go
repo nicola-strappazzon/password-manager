@@ -8,6 +8,7 @@ import (
 	"github.com/nicola-strappazzon/password-manager/cli/completion"
 	"github.com/nicola-strappazzon/password-manager/cli/connect"
 	"github.com/nicola-strappazzon/password-manager/cli/edit"
+	"github.com/nicola-strappazzon/password-manager/cli/export"
 	"github.com/nicola-strappazzon/password-manager/cli/file"
 	"github.com/nicola-strappazzon/password-manager/cli/generate"
 	"github.com/nicola-strappazzon/password-manager/cli/git"
@@ -49,6 +50,7 @@ func Load() *cobra.Command {
 	rootCmd.AddCommand(completion.NewCommand(rootCmd))
 	rootCmd.AddCommand(connect.NewCommand())
 	rootCmd.AddCommand(edit.NewCommand())
+	rootCmd.AddCommand(export.NewCommand())
 	rootCmd.AddCommand(file.NewCommand())
 	rootCmd.AddCommand(generate.NewCommand())
 	rootCmd.AddCommand(git.NewCommand())
