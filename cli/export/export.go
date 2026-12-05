@@ -3,6 +3,7 @@ package export
 import (
 	"encoding/csv"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"strings"
@@ -78,7 +79,7 @@ func RunCommand(cmd *cobra.Command, args []string) error {
 
 		c, err := decryptor.Decrypt(flagPassphrase, path.Path(entry.Path).Full())
 		if err != nil {
-			return err
+			return fmt.Errorf("could not export %q: %w", entry.Path, err)
 		}
 
 		record, err := c.CSVRecord(entry.Path)

@@ -18,7 +18,11 @@ func runCommand(input []byte, name string, args ...string) ([]byte, error) {
 	cmd.Stdin = bytes.NewReader(input)
 	cmd.Stderr = &stderr
 
-	return cmd.Output()
+	out, err := cmd.Output()
+	if err != nil && stderr.Len() > 0 {
+		err = fmt.Errorf("%w: %s", err, strings.TrimSpace(stderr.String()))
+	}
+	return out, err
 }
 
 func GetRecipientKeyID(filePath string) (string, error) {
@@ -149,6 +153,7 @@ func Decrypt(passphrase, filePath string) (string, error) {
 
 func decrypt(stdin io.Reader, filePath string, pinentryArgs ...string) (string, error) {
 	var stdout bytes.Buffer
+	var stderr bytes.Buffer
 
 	args := append([]string{"--batch", "--yes", "--quiet", "--no-tty"}, pinentryArgs...)
 	args = append(args, "--decrypt", filePath)
@@ -156,9 +161,12 @@ func decrypt(stdin io.Reader, filePath string, pinentryArgs ...string) (string, 
 	cmd := exec.Command("gpg", args...)
 	cmd.Stdin = stdin
 	cmd.Stdout = &stdout
-	cmd.Stderr = io.Discard
+	cmd.Stderr = &stderr
 
 	err := cmd.Run()
+	if err != nil && stderr.Len() > 0 {
+		err = fmt.Errorf("%w: %s", err, strings.TrimSpace(stderr.String()))
+	}
 
 	return stdout.String(), err
 }
