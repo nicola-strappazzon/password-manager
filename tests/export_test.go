@@ -10,6 +10,7 @@ import (
 	"github.com/nicola-strappazzon/password-manager/cli/export"
 	"github.com/nicola-strappazzon/password-manager/internal/card"
 	"github.com/nicola-strappazzon/password-manager/internal/config"
+	"github.com/nicola-strappazzon/password-manager/internal/openpgp"
 	"github.com/nicola-strappazzon/password-manager/internal/path"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -99,5 +100,24 @@ func testExport(t *testing.T) {
 		stdout, _, err := run(export.NewCommand(), []string{"does-not-exist", "-p", testPassphrase})
 		assert.Empty(t, stdout)
 		assert.EqualError(t, err, "No such directory.")
+	})
+
+	t.Run("invalid-encrypted-file", func(t *testing.T) {
+		filePath := config.GetPath("export-test/broken.gpg")
+		require.NoError(t, os.WriteFile(filePath, []byte("not an encrypted file"), 0600))
+		t.Cleanup(func() { os.Remove(filePath) })
+
+		_, _, err := run(export.NewCommand(), []string{"export-test", "-p", testPassphrase})
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), `could not export "export-test/broken"`)
+		assert.Contains(t, err.Error(), "gpg:")
+	})
+
+	t.Run("incorrect-passphrase", func(t *testing.T) {
+		require.NoError(t, openpgp.Lock())
+		_, _, err := run(export.NewCommand(), []string{"export-test/nested", "-p", "incorrect-passphrase"})
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), `could not export "export-test/nested/wifi"`)
+		assert.Contains(t, err.Error(), "gpg:")
 	})
 }
