@@ -5,7 +5,7 @@
 
 [Features](#features) • [Requirements](#requirements) • [Installation](#installation) • [Usage](#usage)
 
-`pm` is a Unix-style password manager written in Go that securely stores your data using OpenPGP, with support for hardware-backed keys such as YubiKey.
+`pm` is a Unix-style password manager written in Go that securely stores your data using OpenPGP, supports hardware-backed keys such as YubiKey, and includes a built-in MCP server for integration with AI clients.
 
 ![Example](https://raw.githubusercontent.com/nicola-strappazzon/password-manager/master/assets/demo.gif)
 
@@ -21,7 +21,7 @@
 - 2FA/OTP/TOTP support
 - Clipboard integration
 - QR code generation
-- [MCP server](#mcp-server) to use the store from AI clients
+- MCP server to use the store from AI clients
 
 ## Requirements
 
@@ -90,6 +90,9 @@ pm ls
 pm add personal/github -f username -v john
 pm add personal/github -f password
 
+# Unlock the password store
+pm unlock
+
 # Show the password
 pm show personal/github
 
@@ -113,9 +116,6 @@ pm remove personal/github
 
 # Export all items to a plain-text CSV file
 pm export -o pm.csv
-
-# Unlock the password store
-pm unlock
 
 # Lock the password store
 pm lock
