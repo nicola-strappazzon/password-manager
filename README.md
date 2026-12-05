@@ -147,4 +147,4 @@ removed or `pm lock` is run.
 ```
 
 > [!WARNING]
-> Values returned by `view`, including passwords and OTP codes, are sent to the MCP client and the model it uses.
+> Values returned by `view`, including passwords and OTP codes, are sent to the MCP client.
