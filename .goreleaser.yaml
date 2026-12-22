@@ -64,7 +64,7 @@ checksum:
   name_template: "checksums.sha256"
 
 snapshot:
-  version_template: "{{ .Tag }}-next"
+  version_template: "{{ incpatch .Version }}-next"
 
 changelog:
   sort: asc
