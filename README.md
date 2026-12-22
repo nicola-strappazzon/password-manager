@@ -37,8 +37,10 @@ Using [Homebrew](https://brew.sh/):
 
 ```bash
 brew install nicola-strappazzon/tap/password-manager
-xattr -d com.apple.quarantine /opt/homebrew/bin/pm
 ```
+
+The Homebrew cask automatically removes the macOS quarantine attribute from the
+installed binary. No manual `xattr` command is needed. This applies only on macOS.
 
 Homebrew installs the Bash completion file automatically.
 
