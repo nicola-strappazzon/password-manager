@@ -47,6 +47,14 @@ Homebrew installs the Bash completion file automatically.
 
 ### Linux
 
+Install and activate [mise](https://mise.jdx.dev/getting-started), then run:
+
+```bash
+mise use -g github:nicola-strappazzon/password-manager@latest
+```
+
+#### Manual installation
+
 ```bash
 curl -sL https://github.com/nicola-strappazzon/password-manager/releases/latest/download/password-manager_linux_amd64.tar.gz | tar -xz
 sudo mv pm /usr/local/bin/pm
