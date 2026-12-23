@@ -20,6 +20,7 @@
 - Password generation
 - 2FA/OTP/TOTP support
 - Clipboard integration
+  (uses the built-in `pbcopy` command on macOS)
 - QR code generation
 - MCP server to use the store from AI clients
 
